@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://zyro.dev/sitemap.xml",
+    sitemap: "https://zyro-dev-5kyk.vercel.app/sitemap.xml",
   };
 }
