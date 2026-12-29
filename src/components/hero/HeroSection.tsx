@@ -106,7 +106,7 @@ export function HeroSection({ ready }: { ready: boolean }) {
 
       {/* Foreground Content */}
       <div className="relative z-20 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 sm:px-8">
-        <div className="max-w-4xl">
+        <div className="w-full max-w-5xl">
           {/* Name & brand entrance reveal */}
           <div className="mb-5 flex flex-col gap-2">
             <div className="overflow-hidden">

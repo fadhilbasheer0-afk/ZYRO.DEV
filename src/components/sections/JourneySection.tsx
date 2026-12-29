@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { JOURNEY_MILESTONES } from "@/data/portfolio";
@@ -32,19 +33,6 @@ export function JourneySection() {
           },
         }
       );
-
-      gsap.from(".journey-item", {
-        x: -24,
-        opacity: 0,
-        duration: 0.72,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 86%",
-          once: true,
-        },
-      });
     }, sectionRef);
 
     const cards = sectionRef.current.querySelectorAll("[data-stage-index]");
@@ -57,7 +45,7 @@ export function JourneySection() {
           }
         });
       },
-      { rootMargin: "-35% 0px -40% 0px", threshold: 0.25 }
+      { rootMargin: "-35% 0px -40% 0px", threshold: 0.15 }
     );
     cards.forEach((c) => observer.observe(c));
 
@@ -112,10 +100,18 @@ export function JourneySection() {
             {JOURNEY_MILESTONES.map((milestone, idx) => {
               const isActive = idx === activeStage;
               return (
-                <article
+                <motion.article
                   key={milestone.id}
                   data-stage-index={idx}
-                  className={`journey-item relative overflow-hidden rounded-3xl border p-6 transition-all duration-500 sm:p-9 ${
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{
+                    duration: 0.55,
+                    delay: idx * 0.05,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className={`relative overflow-hidden rounded-3xl border p-6 transition-all duration-500 sm:p-9 ${
                     isActive
                       ? "border-[#4B8DFF]/45 bg-[#12121A]/90 shadow-[0_20px_70px_rgba(75,141,255,0.1)]"
                       : "border-white/[0.08] bg-[#101014]/55 hover:border-white/20"
@@ -140,7 +136,7 @@ export function JourneySection() {
                   {/* Subtle large watermark number */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-6 top-4 font-display text-6xl font-extrabold leading-none text-white/[0.03] sm:text-7xl"
+                    className="pointer-events-none absolute right-6 top-4 font-display text-6xl font-extrabold leading-none text-white/[0.04] sm:text-7xl"
                   >
                     0{idx + 1}
                   </span>
@@ -169,7 +165,7 @@ export function JourneySection() {
                       </span>
                     ))}
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>

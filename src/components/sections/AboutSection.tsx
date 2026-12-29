@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Code2, Layers, Rocket, Sparkles } from "lucide-react";
@@ -44,19 +45,6 @@ export function AboutSection() {
     if (reducedMotion || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(".about-reveal", {
-        y: 30,
-        opacity: 0,
-        duration: 0.78,
-        stagger: 0.08,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 86%",
-          once: true,
-        },
-      });
-
       gsap.to(".about-orbit", {
         rotate: 360,
         duration: 34,
@@ -65,7 +53,7 @@ export function AboutSection() {
       });
 
       gsap.to(".about-parallax", {
-        y: -48,
+        y: -44,
         ease: "none",
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -97,19 +85,31 @@ export function AboutSection() {
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
         {/* Oversized editorial statement */}
-        <div className="max-w-5xl">
-          <p className="about-reveal font-mono text-[11px] uppercase tracking-[0.28em] text-[#4B8DFF]">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-5xl"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#4B8DFF]">
             01 / ABOUT
           </p>
-          <h2 className="about-reveal mt-5 font-display text-[clamp(2rem,4.9vw,4.35rem)] font-extrabold leading-[1.03] tracking-[-0.03em] text-[#F5F5F5]">
+          <h2 className="mt-5 font-display text-[clamp(2rem,4.9vw,4.35rem)] font-extrabold leading-[1.03] tracking-[-0.03em] text-[#F5F5F5]">
             I BUILD PRODUCTS,
             <br />
             <span className="text-gradient-electric">NOT JUST PAGES.</span>
           </h2>
-        </div>
+        </motion.div>
 
         {/* Role tags */}
-        <div className="about-reveal mt-8 flex flex-wrap gap-2.5">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.55, delay: 0.08 }}
+          className="mt-8 flex flex-wrap gap-2.5"
+        >
           {PROFILE.roles.map((role) => (
             <span
               key={role}
@@ -118,12 +118,18 @@ export function AboutSection() {
               {role}
             </span>
           ))}
-        </div>
+        </motion.div>
 
         {/* Narrative + Pillars */}
         <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
-          <div className="space-y-5 lg:col-span-5">
-            <p className="about-reveal text-lg leading-relaxed text-[#E2E2EC] sm:text-xl">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="space-y-5 lg:col-span-5"
+          >
+            <p className="text-lg leading-relaxed text-[#E2E2EC] sm:text-xl">
               I&apos;m{" "}
               <span className="font-semibold text-white">{PROFILE.fullName}</span>,
               building under the identity{" "}
@@ -131,26 +137,34 @@ export function AboutSection() {
               I focus on transforming ideas into working, thoughtfully engineered
               digital products.
             </p>
-            <p className="about-reveal text-base leading-relaxed text-[#92929B]">
+            <p className="text-base leading-relaxed text-[#92929B]">
               Across my public repositories, I build multi-tenant SaaS platforms,
               school management systems, mobile-first Flutter apps, and
               motion-driven brand experiences.
             </p>
-            <p className="about-reveal text-base leading-relaxed text-[#92929B]">
+            <p className="text-base leading-relaxed text-[#92929B]">
               Whether configuring Supabase row-level security for tenant
               isolation, packaging a Next.js platform for Android with Capacitor,
               or crafting GSAP and WebGL interactions, I enjoy solving practical
               problems across the full product stack.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
             {PILLARS.map((pillar, idx) => {
               const Icon = pillar.icon;
               return (
-                <div
+                <motion.div
                   key={pillar.title}
-                  className="about-reveal group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101014]/75 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#4B8DFF]/45 hover:bg-[#14141D]/95"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{
+                    duration: 0.5,
+                    delay: idx * 0.07,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101014]/75 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#4B8DFF]/45 hover:bg-[#14141D]/95"
                 >
                   <div
                     aria-hidden="true"
@@ -170,7 +184,7 @@ export function AboutSection() {
                   <p className="mt-2 text-sm leading-relaxed text-[#92929B]">
                     {pillar.description}
                   </p>
-                </div>
+                </motion.div>
               );
             })}
           </div>

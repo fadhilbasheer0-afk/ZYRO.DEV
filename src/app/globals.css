@@ -33,6 +33,11 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+section[id],
+footer[id] {
+  scroll-margin-top: 5.5rem;
+}
+
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
