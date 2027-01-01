@@ -6,11 +6,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { ScrollText } from "@/components/animations/ScrollText";
 import {
   useIsMobile,
   useReducedMotion,
   useWebGLSupport,
 } from "@/hooks/useEnvironment";
+import { WebGLErrorBoundary } from "@/components/scenes/WebGLErrorBoundary";
+import { useXRay } from "@/components/layout/XRayProvider";
 
 const ContactScene = dynamic(() => import("@/components/scenes/ContactScene"), {
   ssr: false,
@@ -23,6 +26,7 @@ export function ContactSection() {
   const isMobile = useIsMobile();
   const webglSupported = useWebGLSupport();
   const reducedMotion = useReducedMotion();
+  const { xray } = useXRay();
 
   // Only mount the secondary lightweight 3D scene when the user scrolls near the footer
   useEffect(() => {
@@ -53,24 +57,32 @@ export function ContactSection() {
     <footer
       id="contact"
       ref={footerRef}
-      className="relative overflow-hidden border-t border-white/[0.06] bg-[#050505] pt-28 pb-12 sm:pt-36"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#050505] pt-16 pb-10 sm:pt-20"
     >
-      {/* Atmospheric lighting */}
+      {/* Subtle minimal ambient backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[560px] w-[820px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#4B8DFF]/18 via-[#8A5CFF]/14 to-transparent blur-[160px]"
+        className="pointer-events-none absolute left-1/2 top-0 h-[360px] w-[580px] -translate-x-1/2 rounded-full bg-[#4B8DFF]/10 blur-[150px]"
       />
 
       {/* Lazy-loaded 3D metallic sculpture behind headline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-10 z-0 mx-auto h-[460px] max-w-4xl opacity-60 sm:h-[520px]"
+        className="pointer-events-none absolute inset-x-0 top-6 z-0 mx-auto h-[380px] max-w-3xl opacity-45 sm:h-[420px]"
       >
         {inView && webglSupported && !reducedMotion && !isMobile ? (
-          <ContactScene />
+          <WebGLErrorBoundary
+            fallback={
+              <div className="flex h-full w-full items-center justify-center">
+                <div className="h-56 w-56 rounded-full border border-white/[0.08]" />
+              </div>
+            }
+          >
+            <ContactScene xray={xray} />
+          </WebGLErrorBoundary>
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <div className="h-72 w-72 rounded-full border border-white/[0.09]" />
+            <div className="h-56 w-56 rounded-full border border-white/[0.08]" />
           </div>
         )}
       </div>
@@ -78,28 +90,24 @@ export function ContactSection() {
       {/* Subtle vignette for text legibility */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#050505]/40 via-[#050505]/25 to-[#050505]"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#050505]/35 via-[#050505]/25 to-[#050505]"
       />
 
-      <div className="relative z-20 mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="relative z-20 mx-auto max-w-5xl px-5 sm:px-8">
         <div className="flex flex-col items-center text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#4B8DFF]">
-            06 / CONTACT
+            07 / CONTACT
           </p>
 
-          <motion.h2
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-5 font-display text-[clamp(2.15rem,5.8vw,4.9rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-[#F5F5F5]"
-          >
-            LET&apos;S CREATE
-            <br />
-            SOMETHING
-            <br />
-            <span className="text-gradient-electric">EXTRAORDINARY.</span>
-          </motion.h2>
+          <ScrollText driftX={0} driftY={-18} scrubReveal>
+            <h2 className="mt-5 font-display text-[clamp(2.15rem,5.8vw,4.9rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-[#F5F5F5]">
+              LET&apos;S CREATE
+              <br />
+              SOMETHING
+              <br />
+              <span className="text-gradient-electric">EXTRAORDINARY.</span>
+            </h2>
+          </ScrollText>
 
           <p className="mt-6 font-mono text-xs uppercase tracking-[0.22em] text-white/80">
             HAVE AN IDEA? LET&apos;S BUILD IT.
@@ -183,7 +191,7 @@ export function ContactSection() {
         </div>
 
         {/* Intentional closing footer bar */}
-        <div className="mt-24 flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] pt-8 text-xs text-[#92929B] sm:flex-row">
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-[#92929B] sm:flex-row">
           <p className="font-mono uppercase tracking-[0.18em]">
             © {new Date().getFullYear()} {PROFILE.fullName} ·{" "}
             <span className="text-white">{PROFILE.brandName}</span>

@@ -1,40 +1,66 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Github, RotateCw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Github,
+  RotateCw,
+} from "lucide-react";
 import { PROJECTS } from "@/data/portfolio";
 import { useReducedMotion } from "@/hooks/useEnvironment";
 import { ProjectIllustration } from "./ProjectIllustration";
+import { ScrollReveal } from "@/components/animations/ScrollReveal";
 
 const TOTAL = PROJECTS.length;
 
 export function ProjectsSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isFlipping, setIsFlipping] = useState(false);
 
+  // Continuous scroll-linked parallax on the flipcard deck
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const deckY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reducedMotion ? [0, 0] : [48, -48]
+  );
+  const deckRotate = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    reducedMotion ? [0, 0, 0] : [-1.8, 0, 1.8]
+  );
+
   const flipNext = useCallback(() => {
     if (isFlipping) return;
     setIsFlipping(true);
     setActiveIndex((prev) => (prev + 1) % TOTAL);
-    setTimeout(() => setIsFlipping(false), 480);
+    setTimeout(() => setIsFlipping(false), 460);
   }, [isFlipping]);
 
   const flipPrev = useCallback(() => {
     if (isFlipping) return;
     setIsFlipping(true);
     setActiveIndex((prev) => (prev - 1 + TOTAL) % TOTAL);
-    setTimeout(() => setIsFlipping(false), 480);
+    setTimeout(() => setIsFlipping(false), 460);
   }, [isFlipping]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const section = document.getElementById("projects");
+      const section = sectionRef.current;
       if (!section) return;
       const rect = section.getBoundingClientRect();
-      const inView = rect.top < window.innerHeight * 0.7 && rect.bottom > window.innerHeight * 0.3;
+      const inView =
+        rect.top < window.innerHeight * 0.7 &&
+        rect.bottom > window.innerHeight * 0.3;
       if (!inView) return;
       if (e.key === "ArrowRight") flipNext();
       if (e.key === "ArrowLeft") flipPrev();
@@ -58,55 +84,58 @@ export function ProjectsSection() {
   return (
     <section
       id="projects"
-      className="relative overflow-hidden border-t border-white/[0.06] bg-[#050505] py-24 sm:py-32"
+      ref={sectionRef}
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#050505] py-16 sm:py-20"
     >
-      {/* Ambient lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[540px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-[#4B8DFF]/14 via-[#8A5CFF]/12 to-transparent blur-[160px]"
-      />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
-        {/* Centered Header */}
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#4B8DFF]">
+      <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8">
+        {/* Centered Header with GSAP ScrollTrigger */}
+        <ScrollReveal className="mx-auto max-w-xl text-center">
+          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#4B8DFF]">
             02 / SELECTED WORK
           </p>
-          <h2 className="mt-4 font-display text-[clamp(2.2rem,5vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-[#F5F5F5]">
-            FEATURED{" "}
-            <span className="text-gradient-electric">PROJECTS.</span>
+          <h2 className="mt-2 font-display text-[clamp(1.85rem,4vw,3rem)] font-bold leading-tight tracking-[-0.025em] text-[#F5F5F5]">
+            Featured Projects.
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-[#92929B] sm:text-base">
-            Click the card to flip it to the back and reveal the next project in
-            an endless deck.
+          <p className="mt-2 text-sm text-[#92929B]">
+            Click, swipe left/right, or tap any visible side edge to flip
+            endlessly through the deck.
           </p>
-        </div>
+        </ScrollReveal>
 
-        {/* Centered Flipbook Card Stack */}
-        <div
-          className="relative mx-auto mt-14 flex w-full max-w-2xl items-center justify-center"
-          style={{ perspective: "1800px" }}
+        {/* Scroll-parallax wrapper around the side-fanned card stack */}
+        <motion.div
+          style={{ y: deckY, rotate: deckRotate, perspective: "1800px" }}
+          className="relative mx-auto mt-10 flex w-full max-w-[600px] items-center justify-center pr-0 sm:pr-16"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
         >
-          <div className="relative h-[500px] w-full sm:h-[520px]">
+          <div className="relative h-[495px] w-full sm:h-[510px]">
             {PROJECTS.map((project, idx) => {
-              // Relative position in the endless circular deck: 0 = front, 1..N-1 = behind
+              // Relative position in endless circular deck: 0 = front, 1..N-1 = stacked behind
               const offset = (idx - activeIndex + TOTAL) % TOTAL;
               const isFront = offset === 0;
-              const visibleInStack = offset <= 3;
+              const visibleInStack = offset <= 4;
 
-              // Parallax depth shifts slightly for each layer
-              const parallaxFactor = isFront ? 1 : 0.4 + offset * 0.15;
-              const px = tilt.x * 16 * parallaxFactor;
-              const py = tilt.y * 12 * parallaxFactor;
-
-              // Stack geometry
-              const translateY = visibleInStack ? offset * 18 : 54;
-              const scale = visibleInStack ? 1 - offset * 0.055 : 0.82;
-              const rotateZ =
-                offset === 0 ? 0 : offset === 1 ? 2.4 : offset === 2 ? -2.2 : 1.5;
-              const opacity = isFront ? 1 : offset === 1 ? 0.72 : offset === 2 ? 0.45 : offset === 3 ? 0.22 : 0;
+              // Side-edge fanning so each card's right edge is unmistakably visible like a real deck
+              const sideOffsetX = visibleInStack
+                ? offset * 24 + (isFront ? tilt.x * 12 : tilt.x * (6 + offset * 4))
+                : 96;
+              const stackOffsetY = visibleInStack
+                ? offset * 6 + (isFront ? tilt.y * 9 : tilt.y * 4)
+                : 24;
+              const scale = visibleInStack ? 1 - offset * 0.042 : 0.8;
+              const rotateZ = offset === 0 ? 0 : offset * 1.45;
+              const opacity = isFront
+                ? 1
+                : offset === 1
+                ? 0.92
+                : offset === 2
+                ? 0.78
+                : offset === 3
+                ? 0.62
+                : offset === 4
+                ? 0.45
+                : 0;
               const zIndex = TOTAL - offset;
 
               return (
@@ -114,32 +143,51 @@ export function ProjectsSection() {
                   key={project.id}
                   initial={false}
                   animate={{
-                    y: translateY + (isFront ? py * 0.4 : 0),
-                    x: isFront ? px * 0.4 : offset * (offset % 2 === 0 ? -10 : 10),
+                    x: sideOffsetX,
+                    y: stackOffsetY,
                     scale,
                     rotateZ,
-                    rotateY: isFront ? tilt.x * 8 : 0,
+                    rotateY: isFront ? tilt.x * 9 : -offset * 2.2,
                     rotateX: isFront ? -tilt.y * 7 : 0,
                     opacity,
                   }}
                   transition={{
                     type: "spring",
-                    stiffness: 230,
+                    stiffness: 240,
                     damping: 26,
-                    mass: 0.9,
+                    mass: 0.88,
                   }}
                   style={{
                     zIndex,
                     transformStyle: "preserve-3d",
-                    pointerEvents: isFront ? "auto" : "none",
+                    pointerEvents: visibleInStack ? "auto" : "none",
+                    touchAction: isFront ? "pan-y" : "auto",
                   }}
-                  onClick={isFront ? flipNext : undefined}
-                  role={isFront ? "button" : undefined}
+                  drag={isFront && !reducedMotion ? "x" : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.28}
+                  onDragEnd={(_, info) => {
+                    if (!isFront) return;
+                    if (info.offset.x < -55 || info.velocity.x < -380) {
+                      flipNext();
+                    } else if (info.offset.x > 55 || info.velocity.x > 380) {
+                      flipPrev();
+                    }
+                  }}
+                  whileDrag={{ cursor: "grabbing", scale: 0.98 }}
+                  onClick={() => {
+                    if (isFront) {
+                      flipNext();
+                    } else if (visibleInStack) {
+                      setActiveIndex(idx);
+                    }
+                  }}
+                  role="button"
                   tabIndex={isFront ? 0 : -1}
                   aria-label={
                     isFront
                       ? `${project.title} project card. Click to flip to next project.`
-                      : undefined
+                      : `Jump to ${project.title}`
                   }
                   onKeyDown={(e) => {
                     if (isFront && (e.key === "Enter" || e.key === " ")) {
@@ -147,27 +195,55 @@ export function ProjectsSection() {
                       flipNext();
                     }
                   }}
-                  className={`group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border bg-[#0E0E14]/95 p-5 shadow-[0_30px_90px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-colors duration-300 sm:p-6 ${
+                  className={`group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border bg-[#0E0E14] p-5 shadow-[0_28px_80px_rgba(0,0,0,0.72)] transition-colors duration-300 sm:p-6 ${
                     isFront
-                      ? "cursor-pointer border-white/15 hover:border-[#4B8DFF]/55"
-                      : "border-white/[0.08]"
+                      ? "cursor-pointer border-white/18 hover:border-[#4B8DFF]/60"
+                      : "cursor-pointer border-white/14 border-r-[2px] border-r-white/25 hover:border-r-[#4B8DFF]/70"
                   }`}
                 >
-                  {/* Dynamic specular highlight following cursor on front card */}
+                  {/* Vertical index strip visible along the fanned right edge */}
+                  {!isFront && visibleInStack && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 right-0 flex w-7 flex-col items-center justify-between border-l border-white/10 bg-[#14141C] py-5 font-mono text-[9px] uppercase tracking-[0.22em] text-white/55"
+                    >
+                      <span>{project.index}</span>
+                      <span
+                        className="text-white/45"
+                        style={{ writingMode: "vertical-rl" }}
+                      >
+                        {project.title.slice(0, 12)}
+                      </span>
+                      <span
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: project.accentColor }}
+                      />
+                    </div>
+                  )}
+
+                  {/* Cursor specular highlight on front card */}
                   {isFront && (
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                       style={{
-                        background: `radial-gradient(480px circle at ${
+                        background: `radial-gradient(460px circle at ${
                           (tilt.x + 0.5) * 100
                         }% ${(tilt.y + 0.5) * 100}%, rgba(75,141,255,0.14), transparent 55%)`,
                       }}
                     />
                   )}
 
-                  {/* Top metadata row */}
-                  <div className="relative z-10 flex items-center justify-between">
+                  {/* Top metadata row (subtle counter-parallax) */}
+                  <div
+                    className="relative z-10 flex items-center justify-between"
+                    style={{
+                      transform: isFront
+                        ? `translate3d(${tilt.x * -6}px, ${tilt.y * -4}px, 0)`
+                        : undefined,
+                      transition: "transform 0.2s ease-out",
+                    }}
+                  >
                     <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.2em]">
                       <span className="text-[#4B8DFF]">{project.index}</span>
                       <span className="text-white/20">/</span>
@@ -175,7 +251,6 @@ export function ProjectsSection() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {/* Live deployment link icon if verified */}
                       {project.liveUrl && (
                         <a
                           href={project.liveUrl}
@@ -189,8 +264,6 @@ export function ProjectsSection() {
                           <ArrowUpRight className="h-4 w-4" />
                         </a>
                       )}
-
-                      {/* GitHub repository icon button */}
                       <a
                         href={project.githubUrl}
                         target="_blank"
@@ -205,29 +278,47 @@ export function ProjectsSection() {
                     </div>
                   </div>
 
-                  {/* Concept visual preview */}
-                  <div className="relative z-10 my-4 h-52 w-full sm:h-56">
+                  {/* Concept visual preview (stronger parallax layer) */}
+                  <div
+                    className="relative z-10 my-4 h-52 w-full sm:h-56"
+                    style={{
+                      transform: isFront
+                        ? `translate3d(${tilt.x * 16}px, ${tilt.y * 12}px, 0) scale(${
+                            1 + Math.abs(tilt.x) * 0.02
+                          })`
+                        : undefined,
+                      transition: "transform 0.22s ease-out",
+                    }}
+                  >
                     <ProjectIllustration project={project} />
                   </div>
 
-                  {/* Title, description & stack */}
-                  <div className="relative z-10">
+                  {/* Title & details (mid parallax layer) */}
+                  <div
+                    className="relative z-10"
+                    style={{
+                      transform: isFront
+                        ? `translate3d(${tilt.x * 8}px, ${tilt.y * 5}px, 0)`
+                        : undefined,
+                      transition: "transform 0.22s ease-out",
+                    }}
+                  >
                     <div className="flex items-baseline justify-between gap-3">
                       <h3 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                         {project.title}
                       </h3>
-                      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.18em] text-[#4B8DFF] opacity-80 transition-transform duration-300 group-hover:translate-x-0.5">
+                      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.18em] text-[#4B8DFF] opacity-85 transition-transform duration-300 group-hover:translate-x-0.5">
                         Flip →
                       </span>
                     </div>
                     <p className="mt-1 text-xs font-medium text-[#B6B6C2] sm:text-sm">
                       {project.subtitle}
                     </p>
-                    <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#92929B] sm:text-sm">
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#92929B] sm:text-sm">
                       {project.description}
                     </p>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                    <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
                       {project.technologies.slice(0, 4).map((tech) => (
                         <span
                           key={tech}
@@ -247,15 +338,15 @@ export function ProjectsSection() {
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
-        {/* Deck Controls & Progress */}
-        <div className="mx-auto mt-14 flex max-w-md items-center justify-between gap-4">
+        {/* Deck Controls */}
+        <div className="mx-auto mt-12 flex max-w-md items-center justify-between gap-4">
           <button
             type="button"
             onClick={flipPrev}
             aria-label="Previous project card"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-[#101014] text-white transition-all hover:scale-105 hover:border-[#4B8DFF]/60 hover:bg-[#4B8DFF]/15 cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-[#101014] text-white transition-all hover:scale-105 hover:border-[#4B8DFF]/60 hover:bg-[#4B8DFF]/15 cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -279,7 +370,7 @@ export function ProjectsSection() {
             <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#92929B]">
               <RotateCw className="h-3 w-3 text-[#4B8DFF]" />
               {String(activeIndex + 1).padStart(2, "0")} /{" "}
-              {String(TOTAL).padStart(2, "0")} · Click Card to Flip
+              {String(TOTAL).padStart(2, "0")}
             </span>
           </div>
 
@@ -287,7 +378,7 @@ export function ProjectsSection() {
             type="button"
             onClick={flipNext}
             aria-label="Next project card"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-[#101014] text-white transition-all hover:scale-105 hover:border-[#4B8DFF]/60 hover:bg-[#4B8DFF]/15 cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-[#101014] text-white transition-all hover:scale-105 hover:border-[#4B8DFF]/60 hover:bg-[#4B8DFF]/15 cursor-pointer"
           >
             <ArrowRight className="h-4 w-4" />
           </button>

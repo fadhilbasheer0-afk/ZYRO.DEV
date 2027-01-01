@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { ScrollText } from "@/components/animations/ScrollText";
 
 const PRINCIPLES = [
   "Solving real institutional & user problems",
@@ -13,30 +14,21 @@ export function PhilosophySection() {
   return (
     <section
       id="philosophy"
-      className="relative overflow-hidden border-t border-white/[0.06] bg-[#07070A] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#050505] py-16 sm:py-20"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8A5CFF]/12 blur-[170px]"
-      />
+      <div className="relative z-10 mx-auto max-w-5xl px-5 text-center sm:px-8">
+        <ScrollText driftX={0} driftY={-20} scrubReveal>
+          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#8A5CFF]">
+            05 / PHILOSOPHY
+          </p>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-5 text-center sm:px-8">
-        <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#8A5CFF]">
-          05 / PHILOSOPHY
-        </p>
-
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto mt-6 max-w-5xl font-display text-[clamp(2rem,4.8vw,4.2rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#F5F5F5]"
-        >
-          I DON&apos;T JUST BUILD WEBSITES.{" "}
-          <span className="text-gradient-electric">
-            I BUILD DIGITAL SOLUTIONS.
-          </span>
-        </motion.h2>
+          <h2 className="mx-auto mt-6 max-w-5xl font-display text-[clamp(2rem,4.8vw,4.2rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#F5F5F5]">
+            I DON&apos;T JUST BUILD WEBSITES.{" "}
+            <span className="text-gradient-electric">
+              I BUILD DIGITAL SOLUTIONS.
+            </span>
+          </h2>
+        </ScrollText>
 
         <div className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-2">
           {PRINCIPLES.map((text, idx) => (

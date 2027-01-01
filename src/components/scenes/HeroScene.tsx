@@ -8,9 +8,10 @@ import * as THREE from "three";
 interface SceneProps {
   isMobile: boolean;
   scrollProgress: number;
+  xray?: boolean;
 }
 
-function ChromeSculpture({ isMobile, scrollProgress }: SceneProps) {
+function ChromeSculpture({ isMobile, scrollProgress, xray = false }: SceneProps) {
   const groupRef = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Mesh>(null);
   const cageRef = useRef<THREE.LineSegments>(null);
@@ -35,13 +36,19 @@ function ChromeSculpture({ isMobile, scrollProgress }: SceneProps) {
       new THREE.TorusKnotGeometry(
         isMobile ? 0.92 : 1.15,
         isMobile ? 0.25 : 0.3,
-        isMobile ? 128 : 220,
-        isMobile ? 24 : 38,
+        isMobile ? 96 : 160,
+        isMobile ? 20 : 30,
         2,
         3
       ),
     [isMobile]
   );
+
+  // Store rest positions for smooth #2 Liquid Chrome vertex ripple warp
+  const basePositions = useMemo(() => {
+    const pos = knotGeometry.attributes.position;
+    return new Float32Array(pos.array);
+  }, [knotGeometry]);
 
   const ringAGeometry = useMemo(
     () => new THREE.TorusGeometry(isMobile ? 1.72 : 2.12, 0.018, 16, 128),
@@ -114,6 +121,27 @@ function ChromeSculpture({ isMobile, scrollProgress }: SceneProps) {
 
     if (coreRef.current) {
       coreRef.current.rotation.z += dt * 0.15;
+
+      // #2 Liquid Chrome organic vertex ripple reacting to pointer & scroll
+      const posAttr = knotGeometry.attributes.position as THREE.BufferAttribute;
+      const arr = posAttr.array as Float32Array;
+      const warpAmp =
+        0.022 +
+        Math.min(0.03, Math.hypot(pointer.current.x, pointer.current.y) * 0.02) +
+        scrollProgress * 0.018;
+      for (let i = 0; i < arr.length; i += 3) {
+        const bx = basePositions[i];
+        const by = basePositions[i + 1];
+        const bz = basePositions[i + 2];
+        const wave =
+          Math.sin(bx * 2.4 + t * 1.9 + pointer.current.x * 2.0) *
+          Math.cos(by * 2.1 - t * 1.5 + pointer.current.y * 2.0);
+        const factor = 1 + wave * warpAmp;
+        arr[i] = bx * factor;
+        arr[i + 1] = by * factor;
+        arr[i + 2] = bz * factor;
+      }
+      posAttr.needsUpdate = true;
     }
 
     if (cageRef.current) {
@@ -173,10 +201,12 @@ function ChromeSculpture({ isMobile, scrollProgress }: SceneProps) {
           position={[isMobile ? 0 : 1.25, isMobile ? 0.32 : -0.05, 0]}
           scale={isMobile ? 0.84 : 1.02}
         >
-          {/* Main sculpted chrome torus knot */}
+          {/* Main sculpted liquid chrome torus knot (wireframe in #1 X-Ray mode) */}
           <mesh ref={coreRef} geometry={knotGeometry}>
             <meshPhysicalMaterial
-              color="#dfe6f5"
+              color={xray ? "#4B8DFF" : "#dfe6f5"}
+              emissive={xray ? "#4B8DFF" : "#000000"}
+              emissiveIntensity={xray ? 0.55 : 0}
               metalness={0.97}
               roughness={0.1}
               clearcoat={1}
@@ -184,6 +214,7 @@ function ChromeSculpture({ isMobile, scrollProgress }: SceneProps) {
               iridescence={0.78}
               iridescenceIOR={1.4}
               envMapIntensity={1.6}
+              wireframe={xray}
             />
           </mesh>
 
@@ -354,7 +385,11 @@ function ParticleLayer({
   );
 }
 
-export default function HeroScene({ isMobile, scrollProgress }: SceneProps) {
+export default function HeroScene({
+  isMobile,
+  scrollProgress,
+  xray = false,
+}: SceneProps) {
   return (
     <Canvas
       dpr={isMobile ? [1, 1.35] : [1, 2]}
@@ -406,7 +441,11 @@ export default function HeroScene({ isMobile, scrollProgress }: SceneProps) {
         />
       </Environment>
 
-      <ChromeSculpture isMobile={isMobile} scrollProgress={scrollProgress} />
+      <ChromeSculpture
+        isMobile={isMobile}
+        scrollProgress={scrollProgress}
+        xray={xray}
+      />
 
       {/* Near crisp electric sparks */}
       <ParticleLayer

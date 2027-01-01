@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Code2, Layers, Rocket, Sparkles } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { useReducedMotion } from "@/hooks/useEnvironment";
+import { ScrollText } from "@/components/animations/ScrollText";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,55 +44,17 @@ export function AboutSection() {
 
   useEffect(() => {
     if (reducedMotion || !sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.to(".about-orbit", {
-        rotate: 360,
-        duration: 34,
-        repeat: -1,
-        ease: "none",
-      });
-
-      gsap.to(".about-parallax", {
-        y: -44,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.8,
-        },
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
   }, [reducedMotion]);
 
   return (
     <section
       id="about"
       ref={sectionRef}
-      className="relative overflow-hidden border-t border-white/[0.06] bg-[#050505] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#050505] py-16 sm:py-20"
     >
-      {/* Decorative rotating orbital geometry */}
-      <div
-        aria-hidden="true"
-        className="about-orbit about-parallax pointer-events-none absolute -right-44 top-16 h-[460px] w-[460px] rounded-full border border-dashed border-white/[0.09]"
-      />
-      <div
-        aria-hidden="true"
-        className="about-parallax pointer-events-none absolute -left-32 bottom-10 h-[380px] w-[380px] rounded-full bg-[#8A5CFF]/12 blur-[140px]"
-      />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8">
         {/* Oversized editorial statement */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-5xl"
-        >
+        <ScrollText driftX={14} driftY={-18} className="max-w-5xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#4B8DFF]">
             01 / ABOUT
           </p>
@@ -100,7 +63,7 @@ export function AboutSection() {
             <br />
             <span className="text-gradient-electric">NOT JUST PAGES.</span>
           </h2>
-        </motion.div>
+        </ScrollText>
 
         {/* Role tags */}
         <motion.div
@@ -164,7 +127,7 @@ export function AboutSection() {
                     delay: idx * 0.07,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101014]/75 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#4B8DFF]/45 hover:bg-[#14141D]/95"
+                  className="spotlight-card group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101014]/75 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#4B8DFF]/45 hover:bg-[#14141D]/95"
                 >
                   <div
                     aria-hidden="true"

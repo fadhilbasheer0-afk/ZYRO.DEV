@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { JOURNEY_MILESTONES } from "@/data/portfolio";
 import { useReducedMotion } from "@/hooks/useEnvironment";
+import { ScrollText } from "@/components/animations/ScrollText";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -59,15 +60,10 @@ export function JourneySection() {
     <section
       id="journey"
       ref={sectionRef}
-      className="relative overflow-hidden border-t border-white/[0.06] bg-[#050505] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#050505] py-16 sm:py-20"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-[-12%] top-1/3 h-[420px] w-[420px] rounded-full bg-[#4B8DFF]/8 blur-[160px]"
-      />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="max-w-2xl">
+      <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8">
+        <ScrollText driftX={12} driftY={-16} className="max-w-2xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#4B8DFF]">
             04 / DEVELOPMENT JOURNEY
           </p>
@@ -80,10 +76,10 @@ export function JourneySection() {
             A factual progression across my public repositories — from static
             web foundations to multi-tenant SaaS and interactive 3D engineering.
           </p>
-        </div>
+        </ScrollText>
 
         {/* Vertical Timeline */}
-        <div className="relative mt-16 pl-8 sm:pl-14">
+        <div className="relative mt-10 pl-8 sm:pl-12">
           {/* Static rail */}
           <div
             aria-hidden="true"

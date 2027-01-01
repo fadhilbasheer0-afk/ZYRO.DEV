@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { TECH_GROUPS } from "@/data/portfolio";
 import { useReducedMotion } from "@/hooks/useEnvironment";
+import { ScrollReveal } from "@/components/animations/ScrollReveal";
 
 function FloatingTechTile({
   name,
@@ -44,7 +45,7 @@ function FloatingTechTile({
         )}deg) rotateY(${(tilt.x * 12).toFixed(2)}deg)`,
         transition: "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)",
       }}
-      className="group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#13131A]/90 via-[#0E0E14]/90 to-[#09090D]/95 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-colors duration-300 hover:border-[#4B8DFF]/55"
+      className="spotlight-card group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#13131A]/90 via-[#0E0E14]/90 to-[#09090D]/95 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-colors duration-300 hover:border-[#4B8DFF]/55"
     >
       {/* Dynamic specular reflection */}
       <div
@@ -94,24 +95,10 @@ export function StackSection() {
   return (
     <section
       id="stack"
-      className="relative overflow-hidden border-t border-white/[0.06] bg-[#07070A] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#050505] py-16 sm:py-20"
     >
-      {/* Ambient lighting & subtle geometric backdrop */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-24 h-[400px] w-[400px] rounded-full bg-[#4B8DFF]/10 blur-[150px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 bottom-16 h-[380px] w-[380px] rounded-full bg-[#8A5CFF]/12 blur-[150px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-[8%] top-20 hidden h-64 w-64 rounded-full border border-white/[0.05] lg:block"
-      />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8">
+        <ScrollReveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between" parallax={-14}>
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#4B8DFF]">
               03 / TECHNOLOGY STACK
@@ -125,7 +112,7 @@ export function StackSection() {
             Verified languages, frameworks, and cloud infrastructure across my
             public repositories and this 3D portfolio.
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* Interactive 5-category selector */}
         <div className="mt-10 flex flex-wrap gap-2">
@@ -161,7 +148,7 @@ export function StackSection() {
         </p>
 
         {/* Interactive 3D tilt floating cards */}
-        <div className="mt-6 min-h-[260px]">
+        <div className="mt-5">
           <AnimatePresence mode="wait">
             <motion.div
               key={current.id}

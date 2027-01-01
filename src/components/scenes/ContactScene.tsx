@@ -5,7 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 
-function ContactSculpture() {
+function ContactSculpture({ xray = false }: { xray?: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
 
@@ -53,12 +53,15 @@ function ContactSculpture() {
       <group ref={groupRef}>
         <mesh geometry={ringGeo}>
           <meshPhysicalMaterial
-            color="#d8e0f2"
+            color={xray ? "#4B8DFF" : "#d8e0f2"}
+            emissive={xray ? "#4B8DFF" : "#000000"}
+            emissiveIntensity={xray ? 0.5 : 0}
             metalness={0.96}
             roughness={0.14}
             clearcoat={1}
             iridescence={0.65}
             envMapIntensity={1.4}
+            wireframe={xray}
           />
         </mesh>
         <mesh geometry={innerRingGeo} rotation={[Math.PI / 2.4, 0.3, 0]}>
@@ -87,7 +90,7 @@ function ContactSculpture() {
   );
 }
 
-export default function ContactScene() {
+export default function ContactScene({ xray = false }: { xray?: boolean }) {
   return (
     <Canvas
       dpr={[1, 1.5]}
@@ -116,7 +119,7 @@ export default function ContactScene() {
           color="#8A5CFF"
         />
       </Environment>
-      <ContactSculpture />
+      <ContactSculpture xray={xray} />
     </Canvas>
   );
 }

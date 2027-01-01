@@ -112,6 +112,76 @@ html.lenis body {
   color: #ffffff;
 }
 
+/* ============================================
+   #8 Proximity Border Spotlight (Linear/Raycast style)
+   ============================================ */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(
+    260px circle at var(--spot-x, -500px) var(--spot-y, -500px),
+    rgba(75, 141, 255, 0.65),
+    rgba(138, 92, 255, 0.28) 40%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* ============================================
+   #1 X-Ray / Blueprint CAD Mode
+   ============================================ */
+html.xray-mode body {
+  background-color: #030712;
+  background-image:
+    linear-gradient(to right, rgba(75, 141, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(75, 141, 255, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+html.xray-mode section[id],
+html.xray-mode footer[id] {
+  outline: 1px dashed rgba(75, 141, 255, 0.35);
+  outline-offset: -8px;
+  position: relative;
+}
+
+html.xray-mode section[id]::after,
+html.xray-mode footer[id]::after {
+  content: "<" attr(id) " />";
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(120, 178, 255, 0.85);
+  pointer-events: none;
+  z-index: 30;
+}
+
+html.xray-mode .glass-nav,
+html.xray-mode .spotlight-card,
+html.xray-mode article {
+  border-color: rgba(75, 141, 255, 0.45) !important;
+  box-shadow: 0 0 0 1px rgba(75, 141, 255, 0.12) inset;
+}
+
 /* Focus visibility for keyboard accessibility */
 :focus-visible {
   outline: 2px solid #4b8dff;

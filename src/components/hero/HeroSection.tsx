@@ -11,6 +11,8 @@ import {
   useReducedMotion,
   useWebGLSupport,
 } from "@/hooks/useEnvironment";
+import { WebGLErrorBoundary } from "@/components/scenes/WebGLErrorBoundary";
+import { useXRay } from "@/components/layout/XRayProvider";
 
 const HeroScene = dynamic(() => import("@/components/scenes/HeroScene"), {
   ssr: false,
@@ -39,6 +41,7 @@ export function HeroSection({ ready }: { ready: boolean }) {
   const isMobile = useIsMobile();
   const webglSupported = useWebGLSupport();
   const reducedMotion = useReducedMotion();
+  const { xray } = useXRay();
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
@@ -55,57 +58,53 @@ export function HeroSection({ ready }: { ready: boolean }) {
   return (
     <section
       id="home"
-      className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#050505] pt-28 pb-8 sm:pt-32 sm:pb-10"
+      className="relative flex min-h-[82vh] w-full flex-col justify-center overflow-hidden bg-[#050505] pt-28 pb-14 sm:min-h-[86vh] sm:pt-32 sm:pb-16"
     >
-      {/* Animated background entrance reveal */}
+      {/* Subtle minimal ambient backdrop */}
       <motion.div
         aria-hidden="true"
-        initial={{ opacity: 0, scale: 1.06 }}
-        animate={ready ? { opacity: 0.48, scale: 1 } : { opacity: 0, scale: 1.06 }}
-        transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0 }}
+        animate={ready ? { opacity: 0.22 } : { opacity: 0 }}
+        transition={{ duration: 1.0 }}
         className="bg-grid-subtle pointer-events-none absolute inset-0"
       />
-      <motion.div
+      <div
         aria-hidden="true"
-        initial={{ opacity: 0, scale: 0.82 }}
-        animate={ready ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.82 }}
-        transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute -top-40 right-[-10%] h-[620px] w-[620px] rounded-full bg-[#4B8DFF]/16 blur-[160px]"
-      />
-      <motion.div
-        aria-hidden="true"
-        initial={{ opacity: 0, scale: 0.82 }}
-        animate={ready ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.82 }}
-        transition={{ duration: 1.3, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute bottom-[-15%] left-[-12%] h-[540px] w-[540px] rounded-full bg-[#8A5CFF]/15 blur-[150px]"
+        className="pointer-events-none absolute -top-48 right-[-8%] h-[480px] w-[480px] rounded-full bg-[#4B8DFF]/10 blur-[160px]"
       />
 
       {/* Interactive 3D Canvas with smooth fade-in */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.94 }}
-        animate={ready ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.94 }}
-        transition={{ duration: 1.2, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={ready ? { opacity: 0.92, scale: 1 } : { opacity: 0, scale: 0.96 }}
+        transition={{ duration: 1.0, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
         className="pointer-events-none absolute inset-0 z-10"
       >
         {webglSupported && !reducedMotion ? (
-          <HeroScene isMobile={isMobile} scrollProgress={scrollProgress} />
+          <WebGLErrorBoundary fallback={<HeroWebGLFallback />}>
+            <HeroScene
+              isMobile={isMobile}
+              scrollProgress={scrollProgress}
+              xray={xray}
+            />
+          </WebGLErrorBoundary>
         ) : (
           <HeroWebGLFallback />
         )}
       </motion.div>
 
-      {/* Vignette to ensure crisp foreground legibility without hiding the 3D sculpture */}
+      {/* Clean vignette for legibility */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#050505]/80 via-[#050505]/28 to-transparent"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#050505]/85 via-[#050505]/30 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-[#050505] to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#050505] to-transparent"
       />
 
       {/* Foreground Content */}
-      <div className="relative z-20 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 sm:px-8">
+      <div className="relative z-20 mx-auto flex w-full max-w-5xl flex-col justify-center px-5 sm:px-8">
         <div className="w-full max-w-5xl">
           {/* Name & brand entrance reveal */}
           <div className="mb-5 flex flex-col gap-2">
@@ -130,24 +129,43 @@ export function HeroSection({ ready }: { ready: boolean }) {
             />
           </div>
 
-          {/* Display Headline with masked line reveal */}
-          <h1 className="font-display text-[clamp(1.5rem,5.4vw,4.7rem)] font-extrabold leading-[1.02] tracking-[-0.025em] text-[#F5F5F5]">
-            {HEADLINE_LINES.map((line, idx) => (
-              <span key={line} className="block pb-1" style={{ overflow: "clip" }}>
-                <motion.span
-                  initial={{ y: "105%" }}
-                  animate={ready ? { y: "0%" } : { y: "105%" }}
-                  transition={{
-                    duration: 0.8,
-                    delay: 0.22 + idx * 0.1,
-                    ease: [0.22, 1, 0.36, 1],
+          {/* Display Headline with masked line reveal + scroll-linked horizontal split */}
+          <h1
+            className="font-display text-[clamp(1.5rem,5.4vw,4.7rem)] font-extrabold leading-[1.02] tracking-[-0.025em] text-[#F5F5F5] transition-opacity duration-150"
+            style={{
+              opacity: Math.max(0.25, 1 - scrollProgress * 0.85),
+            }}
+          >
+            {HEADLINE_LINES.map((line, idx) => {
+              const dir = idx === 1 ? -1 : 1;
+              return (
+                <span
+                  key={line}
+                  className="block pb-1"
+                  style={{
+                    overflow: "clip",
+                    transform: reducedMotion
+                      ? undefined
+                      : `translate3d(${scrollProgress * dir * 24}px, ${
+                          scrollProgress * -12
+                        }px, 0)`,
                   }}
-                  className={idx === 2 ? "block text-gradient-electric" : "block"}
                 >
-                  {line}
-                </motion.span>
-              </span>
-            ))}
+                  <motion.span
+                    initial={{ y: "105%" }}
+                    animate={ready ? { y: "0%" } : { y: "105%" }}
+                    transition={{
+                      duration: 0.8,
+                      delay: 0.22 + idx * 0.1,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className={idx === 2 ? "block text-gradient-electric" : "block"}
+                  >
+                    {line}
+                  </motion.span>
+                </span>
+              );
+            })}
           </h1>
 
           {/* Subtitle */}
@@ -187,12 +205,12 @@ export function HeroSection({ ready }: { ready: boolean }) {
         </div>
       </div>
 
-      {/* Bottom metadata row */}
+      {/* Minimal bottom metadata row */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={ready ? { opacity: 1 } : { opacity: 0 }}
-        transition={{ duration: 0.8, delay: 0.88 }}
-        className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-10 text-xs text-[#92929B] sm:px-8"
+        transition={{ duration: 0.8, delay: 0.7 }}
+        className="relative z-20 mx-auto mt-12 flex w-full max-w-5xl items-center justify-between px-5 text-xs text-[#92929B] sm:px-8"
       >
         <div className="flex items-center gap-2 font-mono uppercase tracking-[0.16em]">
           <MapPin className="h-3.5 w-3.5 text-[#4B8DFF]" />

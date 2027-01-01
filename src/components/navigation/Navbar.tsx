@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, Scan, X } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
+import { useXRay } from "@/components/layout/XRayProvider";
+import { CipherText } from "@/components/ui/CipherText";
 
 const NAV_ITEMS = [
   { id: "home", label: "HOME" },
@@ -12,6 +14,7 @@ const NAV_ITEMS = [
   { id: "projects", label: "PROJECTS" },
   { id: "stack", label: "STACK" },
   { id: "journey", label: "JOURNEY" },
+  { id: "playground", label: "LAB" },
   { id: "contact", label: "CONTACT" },
 ];
 
@@ -19,6 +22,7 @@ export function Navbar() {
   const [active, setActive] = useState("home");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { xray, toggleXray } = useXRay();
 
   useEffect(() => {
     const onScroll = () => {
@@ -124,15 +128,31 @@ export function Navbar() {
                         className="absolute inset-0 -z-10 rounded-full border border-white/15 bg-white/[0.08]"
                       />
                     )}
-                    {item.label}
+                    <CipherText text={item.label} />
                   </a>
                 </li>
               );
             })}
           </ul>
 
-          {/* Right action / mobile toggle */}
+          {/* Right action / X-Ray toggle / mobile toggle */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleXray}
+              aria-pressed={xray}
+              title="Toggle X-Ray Blueprint Mode"
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] transition-all cursor-pointer",
+                xray
+                  ? "border-[#4B8DFF] bg-[#4B8DFF]/25 text-white shadow-[0_0_18px_rgba(75,141,255,0.45)]"
+                  : "border-white/12 bg-white/[0.04] text-[#92929B] hover:border-[#4B8DFF]/50 hover:text-white"
+              )}
+            >
+              <Scan className="h-3 w-3" />
+              <span>X-RAY</span>
+            </button>
+
             <a
               href={PROFILE.githubUrl}
               target="_blank"
