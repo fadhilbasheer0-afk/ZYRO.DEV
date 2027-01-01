@@ -19,14 +19,14 @@ interface ScrollTextProps {
 }
 
 /**
- * GPU-composited GSAP ScrollTrigger headline animation (transform + opacity only).
- * Avoids layout-thrashing properties like letterSpacing for 60 FPS on mobile & desktop.
+ * Crisp, GPU-composited GSAP ScrollTrigger headline animation (transform + opacity only).
+ * Rich quality on both desktop & mobile without layout reflows or blurry text.
  */
 export function ScrollText({
   children,
   className = "",
   driftX = 0,
-  driftY = -14,
+  driftY = -16,
   scrubReveal = true,
 }: ScrollTextProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -40,19 +40,19 @@ export function ScrollText({
 
     const ctx = gsap.context(() => {
       if (isMobile) {
-        // Lightweight one-shot reveal on mobile for buttery native scrolling
+        // Silky, expressive cubic-bezier entrance on mobile (never stiff or faded)
         gsap.fromTo(
           el,
-          { opacity: 0.01, y: 18 },
+          { opacity: 0.01, y: 24 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.55,
-            ease: "power2.out",
+            duration: 0.72,
+            ease: "power3.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: el,
-              start: "top 94%",
+              start: "top 92%",
               once: true,
             },
           }
@@ -63,7 +63,7 @@ export function ScrollText({
       if (scrubReveal) {
         gsap.fromTo(
           el,
-          { opacity: 0.2, y: 20 },
+          { opacity: 0.25, y: 24 },
           {
             opacity: 1,
             y: 0,
@@ -71,8 +71,8 @@ export function ScrollText({
             scrollTrigger: {
               trigger: el,
               start: "top 95%",
-              end: "top 62%",
-              scrub: 0.45,
+              end: "top 58%",
+              scrub: 0.4,
             },
           }
         );
@@ -90,7 +90,7 @@ export function ScrollText({
               trigger: el,
               start: "top 78%",
               end: "bottom top",
-              scrub: 0.6,
+              scrub: 0.55,
             },
           }
         );
@@ -101,7 +101,7 @@ export function ScrollText({
   }, [driftX, driftY, scrubReveal, reducedMotion]);
 
   return (
-    <div ref={ref} className={`will-change-transform ${className}`}>
+    <div ref={ref} className={`antialiased ${className}`}>
       {children}
     </div>
   );

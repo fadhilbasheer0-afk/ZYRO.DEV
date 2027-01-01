@@ -129,11 +129,11 @@ export function HeroSection({ ready }: { ready: boolean }) {
             />
           </div>
 
-          {/* Display Headline with masked line reveal + scroll-linked horizontal split */}
+          {/* Display Headline with crisp masked line reveal + subtle scroll split */}
           <h1
-            className="font-display text-[clamp(1.5rem,5.4vw,4.7rem)] font-extrabold leading-[1.02] tracking-[-0.025em] text-[#F5F5F5] transition-opacity duration-150"
+            className="font-display text-[clamp(1.5rem,5.4vw,4.7rem)] font-extrabold leading-[1.02] tracking-[-0.025em] text-[#F5F5F5] antialiased"
             style={{
-              opacity: Math.max(0.25, 1 - scrollProgress * 0.85),
+              opacity: isMobile ? 1 : Math.max(0.42, 1 - scrollProgress * 0.65),
             }}
           >
             {HEADLINE_LINES.map((line, idx) => {
@@ -144,11 +144,12 @@ export function HeroSection({ ready }: { ready: boolean }) {
                   className="block pb-1"
                   style={{
                     overflow: "clip",
-                    transform: reducedMotion
-                      ? undefined
-                      : `translate3d(${scrollProgress * dir * 24}px, ${
-                          scrollProgress * -12
-                        }px, 0)`,
+                    transform:
+                      reducedMotion || isMobile
+                        ? undefined
+                        : `translate3d(${scrollProgress * dir * 24}px, ${
+                            scrollProgress * -12
+                          }px, 0)`,
                   }}
                 >
                   <motion.span
