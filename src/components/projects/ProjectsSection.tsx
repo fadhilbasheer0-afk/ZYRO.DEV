@@ -98,9 +98,9 @@ export function ProjectsSection() {
           </p>
         </ScrollReveal>
 
-        {/* Scroll-parallax deck wrapper (pixel-sharp, zero container rotation blur) */}
+        {/* Scroll-parallax deck wrapper (desktop scroll glide; static sharp container on iOS/mobile) */}
         <motion.div
-          style={{ y: deckY }}
+          style={isMobile ? undefined : { y: deckY }}
           className="relative mx-auto mt-10 flex w-full max-w-[600px] items-center justify-center pr-6 sm:pr-20"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
@@ -131,8 +131,14 @@ export function ProjectsSection() {
                   (isMobile ? 0 : isFront ? tilt.y * 8 : tilt.y * 3)
                 : 0;
 
-              const scale = isVisible ? 1 - offset * (isMobile ? 0.035 : 0.04) : 0.94;
-              const rotateZ = isMobile ? offset * 0.6 : offset * 1.2;
+              const scale = isMobile
+                ? isFront
+                  ? 1
+                  : 0.96
+                : isVisible
+                ? 1 - offset * 0.04
+                : 0.94;
+              const rotateZ = isMobile ? 0 : offset * 1.2;
               const opacity = isFront
                 ? 1
                 : offset === 1
@@ -203,9 +209,9 @@ export function ProjectsSection() {
                       flipNext();
                     }
                   }}
-                  className={`group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border bg-[#0E0E14] p-5 antialiased transition-colors duration-200 sm:p-6 ${
+                  className={`group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border bg-[#0E0E14] p-5 antialiased transition-colors duration-200 will-change-transform sm:p-6 ${
                     isFront
-                      ? "cursor-pointer border-white/18 shadow-[0_18px_48px_rgba(0,0,0,0.6)] hover:border-[#4B8DFF]/60"
+                      ? "cursor-pointer border-white/18 hover:border-[#4B8DFF]/60 md:shadow-[0_18px_48px_rgba(0,0,0,0.6)]"
                       : "cursor-pointer border-white/14 border-r-[2px] border-r-white/25 hover:border-r-[#4B8DFF]/70"
                   }`}
                 >

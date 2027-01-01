@@ -45,7 +45,7 @@ function FloatingTechTile({
         )}deg) rotateY(${(tilt.x * 12).toFixed(2)}deg)`,
         transition: "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)",
       }}
-      className="spotlight-card group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#13131A]/90 via-[#0E0E14]/90 to-[#09090D]/95 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-colors duration-300 hover:border-[#4B8DFF]/55"
+      className="spotlight-card group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#101017] p-6 transition-colors duration-300 hover:border-[#4B8DFF]/55 md:bg-gradient-to-br md:from-[#13131A]/90 md:via-[#0E0E14]/90 md:to-[#09090D]/95 md:shadow-[0_20px_50px_rgba(0,0,0,0.45)] md:backdrop-blur-xl"
     >
       {/* Dynamic specular reflection */}
       <div
@@ -210,10 +210,10 @@ export function StackSection() {
       <style jsx>{`
         @keyframes marquee {
           0% {
-            transform: translateX(0%);
+            transform: translate3d(0%, 0, 0);
           }
           100% {
-            transform: translateX(-50%);
+            transform: translate3d(-50%, 0, 0);
           }
         }
       `}</style>

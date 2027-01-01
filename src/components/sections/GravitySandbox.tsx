@@ -17,26 +17,34 @@ interface Particle {
 const COLORS = ["#4B8DFF", "#8A5CFF", "#DCE8FF"];
 
 export function GravitySandbox() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<Particle[]>([]);
   const pointerRef = useRef({ x: 0, y: 0, active: false, down: false });
   const modeRef = useRef<Mode>("orbit");
+  const visibleRef = useRef(false);
   const [mode, setMode] = useState<Mode>("orbit");
-  const [count, setCount] = useState(55);
+  const [count, setCount] = useState(40);
 
   useEffect(() => {
     modeRef.current = mode;
   }, [mode]);
 
   useEffect(() => {
+    const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!container || !canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const initialCount = isMobile ? 28 : 50;
+    const maxParticles = isMobile ? 64 : 110;
+    const linkDist = isMobile ? 76 : 92;
+
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -44,7 +52,7 @@ export function GravitySandbox() {
 
     const seed = () => {
       const rect = canvas.getBoundingClientRect();
-      particlesRef.current = Array.from({ length: 55 }, (_, i) => ({
+      particlesRef.current = Array.from({ length: initialCount }, (_, i) => ({
         x: Math.random() * rect.width,
         y: Math.random() * rect.height,
         vx: (Math.random() - 0.5) * 0.9,
@@ -52,7 +60,7 @@ export function GravitySandbox() {
         size: 1.8 + (i % 3) * 0.7,
         color: COLORS[i % COLORS.length],
       }));
-      setCount(55);
+      setCount(initialCount);
     };
 
     resize();
@@ -61,6 +69,11 @@ export function GravitySandbox() {
 
     let rafId = 0;
     const render = () => {
+      if (!visibleRef.current) {
+        rafId = 0;
+        return;
+      }
+
       const rect = canvas.getBoundingClientRect();
       const w = rect.width;
       const h = rect.height;
@@ -68,10 +81,9 @@ export function GravitySandbox() {
       const pointer = pointerRef.current;
       const m = modeRef.current;
 
-      ctx.fillStyle = "rgba(8, 8, 13, 0.28)";
+      ctx.fillStyle = "rgba(8, 8, 13, 0.34)";
       ctx.fillRect(0, 0, w, h);
 
-      // Update & draw particles
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
@@ -79,8 +91,8 @@ export function GravitySandbox() {
           const dx = pointer.x - p.x;
           const dy = pointer.y - p.y;
           const dist = Math.hypot(dx, dy) || 1;
-          if (dist < 190) {
-            const force = (190 - dist) / 190;
+          if (dist < 175) {
+            const force = (175 - dist) / 175;
             if (m === "orbit") {
               p.vx += (dx / dist) * force * 0.22 - (dy / dist) * force * 0.14;
               p.vy += (dy / dist) * force * 0.22 + (dx / dist) * force * 0.14;
@@ -104,12 +116,11 @@ export function GravitySandbox() {
         p.x = Math.max(0, Math.min(w, p.x));
         p.y = Math.max(0, Math.min(h, p.y));
 
-        // Constellation lines
         for (let j = i + 1; j < particles.length; j++) {
           const q = particles[j];
           const d = Math.hypot(p.x - q.x, p.y - q.y);
-          if (d < 92) {
-            ctx.strokeStyle = `rgba(75, 141, 255, ${(1 - d / 92) * 0.22})`;
+          if (d < linkDist) {
+            ctx.strokeStyle = `rgba(75, 141, 255, ${(1 - d / linkDist) * 0.24})`;
             ctx.lineWidth = 0.8;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
@@ -127,10 +138,25 @@ export function GravitySandbox() {
       rafId = requestAnimationFrame(render);
     };
 
-    render();
+    // Pause simulation completely when off-screen -> 0% CPU while scrolling elsewhere!
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visibleRef.current = entry.isIntersecting;
+        if (entry.isIntersecting && !rafId) {
+          rafId = requestAnimationFrame(render);
+        }
+      },
+      { rootMargin: "120px 0px" }
+    );
+    observer.observe(container);
+
+    // Save cap for spawning
+    canvas.dataset.maxParticles = String(maxParticles);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      visibleRef.current = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener("resize", resize);
     };
   }, []);
@@ -138,17 +164,18 @@ export function GravitySandbox() {
   const spawnAt = (clientX: number, clientY: number, amount = 4) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const cap = Number(canvas.dataset.maxParticles || 80);
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
     const next = [...particlesRef.current];
     for (let i = 0; i < amount; i++) {
-      if (next.length >= 130) next.shift();
+      if (next.length >= cap) next.shift();
       next.push({
         x,
         y,
-        vx: (Math.random() - 0.5) * 3.2,
-        vy: (Math.random() - 0.5) * 3.2,
+        vx: (Math.random() - 0.5) * 3.0,
+        vy: (Math.random() - 0.5) * 3.0,
         size: 1.8 + Math.random() * 1.4,
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
       });
@@ -160,8 +187,10 @@ export function GravitySandbox() {
   const reset = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const initialCount = isMobile ? 28 : 50;
     const rect = canvas.getBoundingClientRect();
-    particlesRef.current = Array.from({ length: 55 }, (_, i) => ({
+    particlesRef.current = Array.from({ length: initialCount }, (_, i) => ({
       x: Math.random() * rect.width,
       y: Math.random() * rect.height,
       vx: (Math.random() - 0.5) * 0.9,
@@ -169,11 +198,14 @@ export function GravitySandbox() {
       size: 1.8 + (i % 3) * 0.7,
       color: COLORS[i % COLORS.length],
     }));
-    setCount(55);
+    setCount(initialCount);
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#08080D]">
+    <div
+      ref={containerRef}
+      className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#08080D]"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-2.5">
         <div className="flex items-center gap-1.5">
           {(["orbit", "repel", "wave"] as Mode[]).map((m) => (
@@ -193,7 +225,7 @@ export function GravitySandbox() {
         </div>
 
         <div className="flex items-center gap-3 font-mono text-[10px] text-[#92929B]">
-          <span>{count} particles · click/drag</span>
+          <span>{count} particles · tap/drag</span>
           <button
             type="button"
             onClick={reset}
@@ -219,7 +251,7 @@ export function GravitySandbox() {
         }}
         onPointerDown={(e) => {
           pointerRef.current.down = true;
-          spawnAt(e.clientX, e.clientY, 6);
+          spawnAt(e.clientX, e.clientY, 5);
         }}
         onPointerUp={() => {
           pointerRef.current.down = false;
@@ -228,7 +260,7 @@ export function GravitySandbox() {
           pointerRef.current.active = false;
           pointerRef.current.down = false;
         }}
-        className="block h-[270px] w-full cursor-crosshair touch-none sm:h-[300px]"
+        className="block h-[260px] w-full cursor-crosshair touch-none sm:h-[300px]"
       />
     </div>
   );

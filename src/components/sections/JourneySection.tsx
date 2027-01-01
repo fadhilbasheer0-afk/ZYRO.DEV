@@ -2,39 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { JOURNEY_MILESTONES } from "@/data/portfolio";
 import { useReducedMotion } from "@/hooks/useEnvironment";
 import { ScrollText } from "@/components/animations/ScrollText";
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function JourneySection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const [activeStage, setActiveStage] = useState(0);
 
   useEffect(() => {
-    if (reducedMotion || !sectionRef.current || !lineRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        lineRef.current,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 68%",
-            end: "bottom 75%",
-            scrub: 0.55,
-          },
-        }
-      );
-    }, sectionRef);
+    if (reducedMotion || !sectionRef.current) return;
 
     const cards = sectionRef.current.querySelectorAll("[data-stage-index]");
     const observer = new IntersectionObserver(
@@ -51,7 +29,6 @@ export function JourneySection() {
     cards.forEach((c) => observer.observe(c));
 
     return () => {
-      ctx.revert();
       observer.disconnect();
     };
   }, [reducedMotion]);
@@ -85,11 +62,15 @@ export function JourneySection() {
             aria-hidden="true"
             className="absolute bottom-0 left-[7px] top-0 w-px bg-white/10 sm:left-[11px]"
           />
-          {/* Animated gradient rail */}
-          <div
-            ref={lineRef}
+          {/* Animated gradient rail (GPU-composited progress tied to active milestone) */}
+          <motion.div
             aria-hidden="true"
-            className="absolute bottom-0 left-[7px] top-0 w-[2px] origin-top bg-gradient-to-b from-[#4B8DFF] via-[#8A5CFF] to-[#4B8DFF] shadow-[0_0_16px_rgba(75,141,255,0.5)] sm:left-[11px]"
+            initial={false}
+            animate={{
+              scaleY: (activeStage + 1) / JOURNEY_MILESTONES.length,
+            }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute bottom-0 left-[7px] top-0 w-[2px] origin-top bg-gradient-to-b from-[#4B8DFF] via-[#8A5CFF] to-[#4B8DFF] shadow-[0_0_12px_rgba(75,141,255,0.45)] sm:left-[11px]"
           />
 
           <div className="space-y-10">

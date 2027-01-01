@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Send, Sparkles, Terminal } from "lucide-react";
+import { ArrowUpRight, Send, Terminal } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { GravitySandbox } from "./GravitySandbox";
@@ -76,7 +76,7 @@ const TERMINAL_COMMANDS: Record<string, string[]> = {
 };
 
 export function InteractiveSection() {
-  const [mode, setMode] = useState<"builder" | "terminal" | "gravity">("builder");
+  const [mode, setMode] = useState<"builder" | "terminal">("builder");
   const [goal, setGoal] = useState<ProjectGoal>("SaaS Platform");
   const [priority, setPriority] = useState<Priority>("Full-Stack");
 
@@ -156,34 +156,12 @@ export function InteractiveSection() {
               <Terminal className="h-3 w-3" />
               Terminal
             </button>
-            <button
-              type="button"
-              onClick={() => setMode("gravity")}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${
-                mode === "gravity"
-                  ? "bg-white text-[#050505]"
-                  : "text-[#92929B] hover:text-white"
-              }`}
-            >
-              <Sparkles className="h-3 w-3" />
-              Gravity Lab
-            </button>
           </div>
         </ScrollReveal>
 
         <div className="mt-8">
           <AnimatePresence mode="wait">
-            {mode === "gravity" ? (
-              <motion.div
-                key="gravity"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
-              >
-                <GravitySandbox />
-              </motion.div>
-            ) : mode === "builder" ? (
+            {mode === "builder" ? (
               <motion.div
                 key="builder"
                 initial={{ opacity: 0, y: 10 }}
@@ -337,7 +315,7 @@ export function InteractiveSection() {
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Type a command (about, projects, stack, contact, clear)..."
                     aria-label="Interactive terminal command input"
-                    className="w-full bg-transparent font-mono text-xs text-white placeholder-[#686873] focus:outline-none"
+                    className="w-full bg-transparent font-mono text-base text-white placeholder-[#686873] focus:outline-none sm:text-xs"
                   />
                 </form>
 
@@ -358,6 +336,19 @@ export function InteractiveSection() {
               </motion.div>
             )}
           </AnimatePresence>
+        </div>
+
+        {/* Gravity Lab placed directly below so every visitor discovers & plays with it */}
+        <div className="mt-10">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#4B8DFF]">
+              Gravity Lab
+            </p>
+            <p className="font-mono text-[10px] text-[#92929B]">
+              Click or drag inside the canvas to spawn particles
+            </p>
+          </div>
+          <GravitySandbox />
         </div>
       </div>
     </section>

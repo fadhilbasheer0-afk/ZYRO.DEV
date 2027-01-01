@@ -69,9 +69,10 @@ export function Navbar() {
   return (
     <>
       <header
+        style={{ transform: "translateZ(0)" }}
         className={cn(
-          "fixed inset-x-0 top-0 z-40 flex justify-center px-4 transition-all duration-500 sm:px-6",
-          scrolled ? "pt-3" : "pt-5"
+          "fixed inset-x-0 top-0 z-40 flex justify-center px-4 transition-all duration-300 sm:px-6",
+          scrolled ? "pt-[max(0.75rem,env(safe-area-inset-top))]" : "pt-[max(1.25rem,env(safe-area-inset-top))]"
         )}
       >
         <nav

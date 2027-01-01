@@ -31,6 +31,7 @@ html {
   scroll-behavior: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
 }
 
 section[id],
@@ -42,7 +43,13 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   overflow-x: clip;
-  min-height: 100vh;
+  min-height: 100svh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 /* Lenis smooth scroll base rules */
@@ -220,7 +227,76 @@ html.xray-mode article {
   background: rgba(75, 141, 255, 0.55);
 }
 
+/* ============================================
+   Pure GPU compositor animations (0% JS CPU on mobile & iOS)
+   ============================================ */
+@keyframes zyro-spin {
+  from {
+    transform: rotateX(62deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(62deg) rotateZ(360deg);
+  }
+}
+
+@keyframes zyro-spin-reverse {
+  from {
+    transform: rotateY(58deg) rotateZ(360deg);
+  }
+  to {
+    transform: rotateY(58deg) rotateZ(0deg);
+  }
+}
+
+@keyframes zyro-spin-flat {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zyro-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.zyro-orbit-a {
+  animation: zyro-spin 16s linear infinite;
+  will-change: transform;
+}
+
+.zyro-orbit-b {
+  animation: zyro-spin-reverse 20s linear infinite;
+  will-change: transform;
+}
+
+.zyro-orbit-flat {
+  animation: zyro-spin-flat 28s linear infinite;
+  will-change: transform;
+}
+
+.zyro-breathe {
+  animation: zyro-breathe 5.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .zyro-orbit-a,
+  .zyro-orbit-b,
+  .zyro-orbit-flat,
+  .zyro-breathe {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

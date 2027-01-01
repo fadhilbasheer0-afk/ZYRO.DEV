@@ -57,7 +57,7 @@ export function ContactSection() {
     <footer
       id="contact"
       ref={footerRef}
-      className="relative overflow-hidden border-t border-white/[0.08] bg-[#050505] pt-16 pb-10 sm:pt-20"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#050505] pt-16 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:pt-20"
     >
       {/* Subtle minimal ambient backdrop */}
       <div

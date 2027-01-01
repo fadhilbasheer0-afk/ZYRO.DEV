@@ -4,7 +4,10 @@ import type { ProjectItem } from "@/types/portfolio";
 
 export function ProjectIllustration({ project }: { project: ProjectItem }) {
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0F]">
+    <div
+      className="relative h-full w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0F]"
+      style={{ contain: "layout paint" }}
+    >
       {/* Base ambient glow */}
       <div
         className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full opacity-35 blur-3xl transition-transform duration-700 group-hover:scale-125"
