@@ -34,21 +34,22 @@ function ChromeSculpture({ isMobile, scrollProgress, xray = false }: SceneProps)
   const knotGeometry = useMemo(
     () =>
       new THREE.TorusKnotGeometry(
-        isMobile ? 0.92 : 1.15,
-        isMobile ? 0.25 : 0.3,
-        isMobile ? 96 : 160,
-        isMobile ? 20 : 30,
+        isMobile ? 0.9 : 1.15,
+        isMobile ? 0.24 : 0.3,
+        isMobile ? 64 : 128,
+        isMobile ? 12 : 24,
         2,
         3
       ),
     [isMobile]
   );
 
-  // Store rest positions for smooth #2 Liquid Chrome vertex ripple warp
+  // Store rest positions for desktop Liquid Chrome ripple warp (disabled on mobile for 60 FPS)
   const basePositions = useMemo(() => {
+    if (isMobile) return null;
     const pos = knotGeometry.attributes.position;
     return new Float32Array(pos.array);
-  }, [knotGeometry]);
+  }, [isMobile, knotGeometry]);
 
   const ringAGeometry = useMemo(
     () => new THREE.TorusGeometry(isMobile ? 1.72 : 2.12, 0.018, 16, 128),
@@ -122,26 +123,31 @@ function ChromeSculpture({ isMobile, scrollProgress, xray = false }: SceneProps)
     if (coreRef.current) {
       coreRef.current.rotation.z += dt * 0.15;
 
-      // #2 Liquid Chrome organic vertex ripple reacting to pointer & scroll
-      const posAttr = knotGeometry.attributes.position as THREE.BufferAttribute;
-      const arr = posAttr.array as Float32Array;
-      const warpAmp =
-        0.022 +
-        Math.min(0.03, Math.hypot(pointer.current.x, pointer.current.y) * 0.02) +
-        scrollProgress * 0.018;
-      for (let i = 0; i < arr.length; i += 3) {
-        const bx = basePositions[i];
-        const by = basePositions[i + 1];
-        const bz = basePositions[i + 2];
-        const wave =
-          Math.sin(bx * 2.4 + t * 1.9 + pointer.current.x * 2.0) *
-          Math.cos(by * 2.1 - t * 1.5 + pointer.current.y * 2.0);
-        const factor = 1 + wave * warpAmp;
-        arr[i] = bx * factor;
-        arr[i + 1] = by * factor;
-        arr[i + 2] = bz * factor;
+      // #2 Liquid Chrome vertex ripple runs on desktop only so mobile stays silky 60 FPS
+      if (basePositions) {
+        const posAttr = knotGeometry.attributes.position as THREE.BufferAttribute;
+        const arr = posAttr.array as Float32Array;
+        const warpAmp =
+          0.02 +
+          Math.min(
+            0.026,
+            Math.hypot(pointer.current.x, pointer.current.y) * 0.018
+          ) +
+          scrollProgress * 0.014;
+        for (let i = 0; i < arr.length; i += 3) {
+          const bx = basePositions[i];
+          const by = basePositions[i + 1];
+          const bz = basePositions[i + 2];
+          const wave =
+            Math.sin(bx * 2.4 + t * 1.8 + pointer.current.x * 1.8) *
+            Math.cos(by * 2.1 - t * 1.4 + pointer.current.y * 1.8);
+          const factor = 1 + wave * warpAmp;
+          arr[i] = bx * factor;
+          arr[i + 1] = by * factor;
+          arr[i + 2] = bz * factor;
+        }
+        posAttr.needsUpdate = true;
       }
-      posAttr.needsUpdate = true;
     }
 
     if (cageRef.current) {
@@ -201,21 +207,32 @@ function ChromeSculpture({ isMobile, scrollProgress, xray = false }: SceneProps)
           position={[isMobile ? 0 : 1.25, isMobile ? 0.32 : -0.05, 0]}
           scale={isMobile ? 0.84 : 1.02}
         >
-          {/* Main sculpted liquid chrome torus knot (wireframe in #1 X-Ray mode) */}
+      {/* Main sculpted liquid chrome torus knot (lightweight material on mobile) */}
           <mesh ref={coreRef} geometry={knotGeometry}>
-            <meshPhysicalMaterial
-              color={xray ? "#4B8DFF" : "#dfe6f5"}
-              emissive={xray ? "#4B8DFF" : "#000000"}
-              emissiveIntensity={xray ? 0.55 : 0}
-              metalness={0.97}
-              roughness={0.1}
-              clearcoat={1}
-              clearcoatRoughness={0.06}
-              iridescence={0.78}
-              iridescenceIOR={1.4}
-              envMapIntensity={1.6}
-              wireframe={xray}
-            />
+            {isMobile ? (
+              <meshStandardMaterial
+                color={xray ? "#4B8DFF" : "#d9e2f5"}
+                emissive={xray ? "#4B8DFF" : "#182848"}
+                emissiveIntensity={xray ? 0.55 : 0.22}
+                metalness={0.92}
+                roughness={0.18}
+                wireframe={xray}
+              />
+            ) : (
+              <meshPhysicalMaterial
+                color={xray ? "#4B8DFF" : "#dfe6f5"}
+                emissive={xray ? "#4B8DFF" : "#000000"}
+                emissiveIntensity={xray ? 0.55 : 0}
+                metalness={0.97}
+                roughness={0.1}
+                clearcoat={1}
+                clearcoatRoughness={0.06}
+                iridescence={0.78}
+                iridescenceIOR={1.4}
+                envMapIntensity={1.6}
+                wireframe={xray}
+              />
+            )}
           </mesh>
 
           {/* Subtle faceted outer halo cage */}
@@ -392,12 +409,12 @@ export default function HeroScene({
 }: SceneProps) {
   return (
     <Canvas
-      dpr={isMobile ? [1, 1.35] : [1, 2]}
+      dpr={isMobile ? [1, 1.2] : [1, 1.75]}
       camera={{ position: [0, 0, isMobile ? 6.8 : 6.0], fov: 42 }}
       gl={{
-        antialias: true,
+        antialias: !isMobile,
         alpha: true,
-        powerPreference: "high-performance",
+        powerPreference: isMobile ? "low-power" : "high-performance",
       }}
       aria-hidden="true"
     >
@@ -449,23 +466,25 @@ export default function HeroScene({
 
       {/* Near crisp electric sparks */}
       <ParticleLayer
-        count={isMobile ? 90 : 210}
+        count={isMobile ? 42 : 180}
         radiusMin={2.9}
         radiusMax={6.2}
         size={0.042}
         speed={0.036}
         opacity={0.85}
       />
-      {/* Deep atmospheric dust */}
-      <ParticleLayer
-        count={isMobile ? 70 : 190}
-        radiusMin={5.8}
-        radiusMax={11.2}
-        size={0.025}
-        speed={-0.018}
-        opacity={0.45}
-        seedOffset={400}
-      />
+      {/* Deep atmospheric dust (desktop only) */}
+      {!isMobile && (
+        <ParticleLayer
+          count={160}
+          radiusMin={5.8}
+          radiusMax={11.2}
+          size={0.025}
+          speed={-0.018}
+          opacity={0.45}
+          seedOffset={400}
+        />
+      )}
     </Canvas>
   );
 }

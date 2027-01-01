@@ -10,7 +10,7 @@ import {
   RotateCw,
 } from "lucide-react";
 import { PROJECTS } from "@/data/portfolio";
-import { useReducedMotion } from "@/hooks/useEnvironment";
+import { useReducedMotion, useIsMobile } from "@/hooks/useEnvironment";
 import { ProjectIllustration } from "./ProjectIllustration";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 
@@ -19,6 +19,7 @@ const TOTAL = PROJECTS.length;
 export function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+  const isMobile = useIsMobile();
   const [activeIndex, setActiveIndex] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isFlipping, setIsFlipping] = useState(false);
@@ -114,15 +115,23 @@ export function ProjectsSection() {
               // Relative position in endless circular deck: 0 = front, 1..N-1 = stacked behind
               const offset = (idx - activeIndex + TOTAL) % TOTAL;
               const isFront = offset === 0;
-              const visibleInStack = offset <= 4;
+              const maxStack = isMobile ? 2 : 4;
+              const visibleInStack = offset <= maxStack;
 
-              // Side-edge fanning so each card's right edge is unmistakably visible like a real deck
+              // Side-edge fanning scaled cleanly so narrow phones never overflow horizontally
               const sideOffsetX = visibleInStack
-                ? offset * 24 + (isFront ? tilt.x * 12 : tilt.x * (6 + offset * 4))
+                ? offset * (isMobile ? 10 : 24) +
+                  (isMobile
+                    ? 0
+                    : isFront
+                    ? tilt.x * 12
+                    : tilt.x * (6 + offset * 4))
+                : isMobile
+                ? 22
                 : 96;
               const stackOffsetY = visibleInStack
-                ? offset * 6 + (isFront ? tilt.y * 9 : tilt.y * 4)
-                : 24;
+                ? offset * 6 + (isMobile ? 0 : isFront ? tilt.y * 9 : tilt.y * 4)
+                : 20;
               const scale = visibleInStack ? 1 - offset * 0.042 : 0.8;
               const rotateZ = offset === 0 ? 0 : offset * 1.45;
               const opacity = isFront

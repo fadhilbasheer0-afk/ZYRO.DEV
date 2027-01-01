@@ -16,18 +16,27 @@ import { InteractiveSection } from "@/components/sections/InteractiveSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 
 export function PortfolioApp() {
-  // #8 Global lightweight cursor spotlight updater for .spotlight-card borders
+  // #8 Zero-reflow spotlight border updater (desktop fine-pointer only)
   useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    let rafId = 0;
     const onMove = (e: PointerEvent) => {
-      const cards = document.querySelectorAll<HTMLElement>(".spotlight-card");
-      cards.forEach((card) => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const target = e.target as HTMLElement | null;
+        const card = target?.closest<HTMLElement>(".spotlight-card");
+        if (!card) return;
         const rect = card.getBoundingClientRect();
         card.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
         card.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
       });
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (

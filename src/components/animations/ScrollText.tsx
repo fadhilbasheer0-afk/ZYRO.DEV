@@ -10,22 +10,23 @@ gsap.registerPlugin(ScrollTrigger);
 interface ScrollTextProps {
   children: React.ReactNode;
   className?: string;
-  /** Direction of subtle horizontal scroll drift (e.g. -24 or 24) */
+  /** Direction of subtle horizontal scroll drift (e.g. -16 or 16) */
   driftX?: number;
   /** Subtle vertical scroll scrub offset */
   driftY?: number;
-  /** Whether to scrub opacity/scale gently with scroll */
+  /** Whether to scrub opacity/position gently with scroll */
   scrubReveal?: boolean;
 }
 
 /**
- * Adds smooth GSAP ScrollTrigger kinetic drift & reveal effects to main display headlines.
+ * GPU-composited GSAP ScrollTrigger headline animation (transform + opacity only).
+ * Avoids layout-thrashing properties like letterSpacing for 60 FPS on mobile & desktop.
  */
 export function ScrollText({
   children,
   className = "",
   driftX = 0,
-  driftY = -22,
+  driftY = -14,
   scrubReveal = true,
 }: ScrollTextProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -35,21 +36,43 @@ export function ScrollText({
     const el = ref.current;
     if (!el || reducedMotion) return;
 
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+
     const ctx = gsap.context(() => {
-      if (scrubReveal) {
+      if (isMobile) {
+        // Lightweight one-shot reveal on mobile for buttery native scrolling
         gsap.fromTo(
           el,
-          { opacity: 0.18, y: 24, letterSpacing: "0.02em" },
+          { opacity: 0.01, y: 18 },
           {
             opacity: 1,
             y: 0,
-            letterSpacing: "0em",
+            duration: 0.55,
+            ease: "power2.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 94%",
+              once: true,
+            },
+          }
+        );
+        return;
+      }
+
+      if (scrubReveal) {
+        gsap.fromTo(
+          el,
+          { opacity: 0.2, y: 20 },
+          {
+            opacity: 1,
+            y: 0,
             ease: "none",
             scrollTrigger: {
               trigger: el,
-              start: "top 96%",
-              end: "top 58%",
-              scrub: 0.55,
+              start: "top 95%",
+              end: "top 62%",
+              scrub: 0.45,
             },
           }
         );
@@ -58,16 +81,16 @@ export function ScrollText({
       if (driftX !== 0 || driftY !== 0) {
         gsap.fromTo(
           el,
-          { x: driftX * -0.4, y: 0 },
+          { x: driftX * -0.35 },
           {
             x: driftX,
             y: driftY,
             ease: "none",
             scrollTrigger: {
               trigger: el,
-              start: "top 75%",
+              start: "top 78%",
               end: "bottom top",
-              scrub: 0.7,
+              scrub: 0.6,
             },
           }
         );

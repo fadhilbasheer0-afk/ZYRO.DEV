@@ -33,26 +33,28 @@ export function ScrollReveal({
     const el = ref.current;
     if (!el || reducedMotion) return;
 
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { opacity: 0.01, y },
+        { opacity: 0.01, y: isMobile ? 16 : y },
         {
           opacity: 1,
           y: 0,
-          duration: 0.72,
+          duration: isMobile ? 0.45 : 0.65,
           delay,
-          ease: "power3.out",
-          clearProps: parallax ? undefined : "transform",
+          ease: "power2.out",
+          clearProps: !isMobile && parallax ? undefined : "transform",
           scrollTrigger: {
             trigger: el,
-            start: "top 92%",
-            toggleActions: "play none none none",
+            start: "top 94%",
+            once: true,
           },
         }
       );
 
-      if (parallax !== 0) {
+      if (!isMobile && parallax !== 0) {
         gsap.to(el, {
           y: parallax,
           ease: "none",
@@ -60,7 +62,7 @@ export function ScrollReveal({
             trigger: el,
             start: "top bottom",
             end: "bottom top",
-            scrub: 0.7,
+            scrub: 0.6,
           },
         });
       }
